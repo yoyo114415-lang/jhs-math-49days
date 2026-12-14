@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>數海筆記｜國中三年數學 49 天會考 A 精熟複習手帳</title>
+  <meta name="description" content="對應台灣 108 課綱的國中數學 49 天（12/14 – 01/31）會考 A 精熟達標每日複習網站，含核心觀念卡、SVG 示意圖、高鑑別精熟小測與本機錯題筆記本。" />
+
+  <!-- 清爽筆記本風字型（Google Fonts，離線時會自動退回本機系統字型） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX 數學公式渲染（離線時 math-render.js 會自動退回純文字顯示） -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="回到首頁學習地圖">
+          <div class="brand-mark" aria-hidden="true">數</div>
+          <div>
+            <h1 class="brand-title">數海筆記｜國中數學 49 天精熟手帳</h1>
+            <p class="brand-sub" id="header-date-range">108 課綱會考 A 精熟目標 ・ 49 天彈性複習計畫</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn btn-primary" id="jump-today-btn">今日任務：Day 1</button>
+          <button type="button" class="btn" id="open-backup-btn">本機紀錄／備份</button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="主要導覽">
+        <button type="button" class="nav-tab active" data-view="dashboard">49 天學習地圖</button>
+        <button type="button" class="nav-tab" data-view="lesson">每日複習頁</button>
+        <button type="button" class="nav-tab" data-view="mistakes">
+          錯題筆記本
+          <span class="tab-badge zero" id="mistake-count-badge">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="formulas">六冊公式速查表</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="app-shell" id="app-content"></div>
+
+  <footer class="site-footer">
+    <p>本網站採用方案 A 純前端架構：作答紀錄、過關印章、錯題本與個人便利貼皆自動保存於學生本機瀏覽器（localStorage），免登入且無個資外洩風險。</p>
+  </footer>
+
+  <!-- 本機紀錄與備份視窗 -->
+  <div class="modal-backdrop hidden" id="backup-modal" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="backup-modal-title">本機學習紀錄與備份</h3>
+        <button type="button" class="btn btn-ghost" id="close-backup-btn" aria-label="關閉視窗">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>你的所有作答分數、精熟過關章、錯題筆記本、非選自評與個人便利貼，都已經<strong>自動保存在目前使用的瀏覽器</strong>中。只要不清除瀏覽器資料，下次打開網頁紀錄都會完整保留。</p>
+
+        <div class="start-date-box">
+          <label for="modal-start-date" class="start-date-label">設定 49 天開跑日期（Day 1）</label>
+          <div class="start-date-row">
+            <input type="date" id="modal-start-date" class="date-input" />
+            <button type="button" class="btn btn-sage" id="save-start-date-btn">套用日期</button>
+          </div>
+          <small class="start-date-hint">套用後會自動重算 Day 1 ～ Day 49 的日期與星期，不會影響既有答題紀錄。</small>
+        </div>
+
+        <p>如果你要換手機／電腦繼續複習，或想留一份備份檔，可以使用下方功能：</p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary" id="export-backup-btn">⬇ 匯出進度備份檔（.json）</button>
+          <button type="button" class="btn" id="import-backup-btn">⬆ 匯入進度備份檔還原</button>
+          <input type="file" id="import-file-input" accept="application/json,.json" class="hidden" />
+          <button type="button" class="btn btn-danger" id="reset-progress-btn">清除此瀏覽器的所有紀錄</button>
+        </div>
+
+        <div class="modal-feedback" id="backup-feedback" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隨手公式速查側邊抽屜（不跳離複習頁、不遺失作答進度） -->
+  <div class="drawer-backdrop hidden" id="formula-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="formula-drawer-title">
+    <aside class="formula-drawer">
+      <div class="drawer-header">
+        <div>
+          <h3 id="formula-drawer-title">📖 公式速查抽屜</h3>
+          <p class="drawer-sub">隨時對照六冊核心公式，關閉後保留原頁作答進度</p>
+        </div>
+        <button type="button" class="btn btn-ghost" id="close-drawer-btn" aria-label="關閉公式抽屜">✕</button>
+      </div>
+      <div class="drawer-tabs" id="drawer-book-tabs"></div>
+      <div class="drawer-body" id="drawer-formula-list"></div>
+    </aside>
+  </div>
+
+  <!-- 模組腳本（使用傳統 script 載入順序，支援直接雙擊 index.html 本機離線開啟與 GitHub Pages 部署） -->
+  <script defer src="js/data/plan.js"></script>
+  <script defer src="js/data/formulas.js"></script>
+  <script defer src="js/data/week1.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/math-render.js"></script>
+  <script defer src="js/diagrams.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
